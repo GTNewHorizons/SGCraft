@@ -51,6 +51,12 @@ public abstract class BaseRenderTarget implements IRenderTarget {
         setMode(3);
     }
 
+    @Override
+    public boolean tryBeginQuad() {
+        setMode(4);
+        return true;
+    }
+
     protected void setMode(int mode) {
         if (vertexCount != 0) throw new IllegalStateException("Changing mode in mid-face");
         verticesPerFace = mode;

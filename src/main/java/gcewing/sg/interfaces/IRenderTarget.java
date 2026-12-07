@@ -14,6 +14,10 @@ public interface IRenderTarget {
 
     void beginTriangle();
 
+    default boolean tryBeginQuad() {
+        return false;
+    }
+
     void addVertex(Vector3d p, double u, double v);
 
     void addProjectedVertex(Vector3d p, EnumFacing face);
