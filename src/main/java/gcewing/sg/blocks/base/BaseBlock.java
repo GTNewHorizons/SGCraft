@@ -706,7 +706,7 @@ public class BaseBlock<TE extends TileEntity> extends BlockContainer implements 
                 d0 = i + getBlockBoundsMaxX() + f;
                 break;
         }
-        fx = new EntityDiggingFX(world, d0, d1, d2, 0, 0, 0, block, meta);
+        fx = new EntityDiggingFX(world, d0, d1, d2, 0, 0, 0, block, meta, target.sideHit);
         er.addEffect(fx.multiplyVelocity(0.2F).multipleParticleScaleBy(0.6F));
         return true;
     }
@@ -714,9 +714,12 @@ public class BaseBlock<TE extends TileEntity> extends BlockContainer implements 
     @SideOnly(Side.CLIENT)
     @Override
     public boolean addDestroyEffects(World world, int x, int y, int z, int meta, EffectRenderer er) {
-        IBlockState state = getParticleState(world, x, y, z);
-        Block block = state.getBlock();
-        meta = getMetaFromBlockState(state);
+        Block block = this;
+        if (world.getBlock(x, y, z) == this) {
+            IBlockState state = getParticleState(world, x, y, z);
+            block = state.getBlock();
+            if (block != this) meta = getMetaFromBlockState(state);
+        }
         EntityDiggingFX fx;
         byte b0 = 4;
         for (int i = 0; i < b0; ++i) {

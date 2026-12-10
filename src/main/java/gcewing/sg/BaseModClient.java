@@ -209,17 +209,12 @@ public class BaseModClient<MOD extends BaseMod<? extends BaseModClient>> impleme
 
     protected void removeUnusedDefaultTextureNames() {
         for (Block block : base.registeredBlocks) {
-            if (!blockNeedsCustomRendering(block)) {
-                continue;
+            if (block instanceof ITextureConsumer consumer) {
+                String[] names = consumer.getTextureNames();
+                if (names != null && names.length > 0) {
+                    block.setBlockTextureName(base.resourceLocation(names[0]).toString());
+                }
             }
-
-            if (debugModelRegistration) {
-                SGCraft.log.debug(
-                        String.format(
-                                "BaseModClient: Removing default texture from block %s",
-                                block.getUnlocalizedName()));
-            }
-            block.setBlockTextureName("minecraft:stone");
         }
 
         for (Item item : base.registeredItems) {
@@ -435,10 +430,10 @@ public class BaseModClient<MOD extends BaseMod<? extends BaseModClient>> impleme
 
     protected static BaseGLRenderTarget glTarget = new BaseGLRenderTarget();
 
-    protected static Trans3 entityTrans = Trans3.blockCenter;
+    protected static Trans3 entityTrans = new Trans3(0, 0, 0);
     protected static Trans3 equippedTrans = Trans3.blockCenter;
     protected static Trans3 firstPersonTrans = Trans3.blockCenterSideTurn(0, 3);
-    protected static Trans3 inventoryTrans = Trans3.blockCenter;
+    protected static Trans3 inventoryTrans = new Trans3(0, 0, 0);
 
     protected class ItemRenderDispatcher implements IItemRenderer {
 
