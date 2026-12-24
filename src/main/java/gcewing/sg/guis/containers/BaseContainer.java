@@ -17,6 +17,7 @@ import net.minecraft.inventory.ICrafting;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
 
 import gcewing.sg.guis.containers.slots.SlotRange;
 
@@ -82,8 +83,14 @@ public class BaseContainer extends Container {
     }
 
     @Override
-    public boolean canInteractWith(EntityPlayer var1) {
+    public boolean canInteractWith(EntityPlayer player) {
         return true;
+    }
+
+    protected static boolean isInReach(EntityPlayer player, TileEntity te, double reach) {
+        return te.getWorldObj() == player.worldObj
+                && player.getDistanceSq(te.xCoord + 0.5, te.yCoord + 0.5, te.zCoord + 0.5) <= reach * reach
+                && player.worldObj.getTileEntity(te.xCoord, te.yCoord, te.zCoord) == te;
     }
 
     @Override

@@ -32,4 +32,9 @@ public class PowerContainer extends BaseContainer {
         this.te = te;
     }
 
+    @Override
+    public boolean canInteractWith(EntityPlayer player) {
+        return isInReach(player, te, 8);
+    }
+
 }
