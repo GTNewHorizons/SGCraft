@@ -83,7 +83,7 @@ public class SGAddressing {
         return symbolChars.indexOf(c);
     }
 
-    protected static boolean validSymbols(String s) {
+    public static boolean validSymbols(String s) {
         for (int i = 0; i < s.length(); i++) if (charToSymbol(s.charAt(i)) < 0) return false;
         return true;
     }
@@ -257,7 +257,8 @@ public class SGAddressing {
 
     public static String padAddress(String address, String caret, int maxLength) {
         if (maxLength < numCoordSymbols) maxLength = numCoordSymbols;
-        return formatAddress(address + padding.substring(address.length(), maxLength), " ", " ");
+        if (address.length() < maxLength) address += padding.substring(address.length(), maxLength);
+        return formatAddress(address, " ", " ");
     }
 
     public static String formatAddress(String address, String sep1, String sep2) {

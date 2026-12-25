@@ -13,6 +13,7 @@ import net.minecraft.tileentity.TileEntity;
 
 import org.joml.Vector3i;
 
+import gcewing.sg.SGAddressing;
 import gcewing.sg.SGCraft;
 import gcewing.sg.guis.DHDTE;
 import gcewing.sg.interfaces.ChannelInput;
@@ -40,9 +41,10 @@ public class SGChannel extends BaseDataChannel {
     public void handleConnectOrDisconnectFromClient(EntityPlayer player, ChannelInput data) {
         Vector3i pos = readCoords(data);
         String address = data.readUTF();
-        SGBaseTE te = SGBaseTE.at(player.worldObj, pos);
+        SGBaseTE te = isLoaded(player, pos) ? SGBaseTE.at(player.worldObj, pos) : null;
         SGCraft.log.debug(String.format("SGChannel.handleConnectOrDisconnectFromClient: %s %s %s", pos, address, te));
-        if (te != null) te.connectOrDisconnect(address, player);
+        if (te != null && te.isLinkedToController && getControllerInReach(player, te.linkedPos) != null)
+            te.connectOrDisconnect(address, player);
     }
 
     public static void sendEnteredAddressToServer(DHDTE te, String address) {
@@ -56,8 +58,21 @@ public class SGChannel extends BaseDataChannel {
     public void handleEnteredAddressFromClient(EntityPlayer player, ChannelInput data) {
         Vector3i pos = readCoords(data);
         String address = data.readUTF();
-        DHDTE te = DHDTE.at(player.worldObj, pos);
-        if (te != null) te.setEnteredAddress(address);
+        DHDTE te = getControllerInReach(player, pos);
+        if (te == null || !SGAddressing.validSymbols(address)) return;
+
+        SGBaseTE gate = te.getLinkedStargateTE();
+        int maxLength = gate != null ? gate.getNumChevrons() : 0;
+        if (address.length() <= maxLength) te.setEnteredAddress(address);
+    }
+
+    private static boolean isLoaded(EntityPlayer player, Vector3i pos) {
+        return player.worldObj.blockExists(pos.x, pos.y, pos.z);
+    }
+
+    private static DHDTE getControllerInReach(EntityPlayer player, Vector3i pos) {
+        if (!isLoaded(player, pos) || player.getDistanceSq(pos.x + 0.5, pos.y + 0.5, pos.z + 0.5) > 64) return null;
+        return DHDTE.at(player.worldObj, pos);
     }
 
     public static void writeCoords(ChannelOutput data, TileEntity te) {

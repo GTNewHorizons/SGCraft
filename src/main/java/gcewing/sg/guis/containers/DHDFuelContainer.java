@@ -38,6 +38,11 @@ public class DHDFuelContainer extends BaseContainer {
         addPlayerSlots(player, playerSlotsX, playerSlotsY);
     }
 
+    @Override
+    public boolean canInteractWith(EntityPlayer player) {
+        return isInReach(player, te, 8);
+    }
+
     void addFuelSlots() {
         int b = DHDTE.firstFuelSlot;
         int n = DHDTE.numFuelSlots;
