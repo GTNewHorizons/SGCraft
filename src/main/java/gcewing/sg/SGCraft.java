@@ -39,6 +39,7 @@ import gcewing.sg.blocks.NaquadahOreBlock;
 import gcewing.sg.blocks.SGBaseBlock;
 import gcewing.sg.blocks.SGRingBlock;
 import gcewing.sg.compat.MystcraftIntegration;
+import gcewing.sg.compat.RailcraftIntegration;
 import gcewing.sg.compat.oc.OCIntegration;
 import gcewing.sg.entities.IrisEntity;
 import gcewing.sg.entities.SGEntity;
@@ -98,6 +99,7 @@ public class SGCraft extends BaseMod<SGCraftClient> {
     public static BaseSubsystem ccIntegration; // [CC]
     public static OCIntegration ocIntegration; // [OC]
     public static MystcraftIntegration mystcraftIntegration; // [MYST]
+    public static RailcraftIntegration railcraftIntegration; // [RC]
     private EventHandler handler;
 
     public SGCraft() {
@@ -124,6 +126,9 @@ public class SGCraft extends BaseMod<SGCraftClient> {
         mystcraftIntegration = (MystcraftIntegration) integrateWithMod(
                 "Mystcraft",
                 "gcewing.sg.compat.MystcraftIntegration"); // [MYST]
+        railcraftIntegration = (RailcraftIntegration) integrateWithMod(
+                "Railcraft",
+                "gcewing.sg.compat.RailcraftIntegration"); // [RC]
         super.preInit(e);
     }
 

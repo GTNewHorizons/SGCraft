@@ -19,6 +19,7 @@ import static gcewing.sg.utils.BaseUtils.scmPreparePlayer;
 import static java.lang.Math.max;
 import static java.lang.Math.min;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -30,12 +31,15 @@ import net.minecraft.block.BlockSlab;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.item.EntityMinecart;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.entity.projectile.EntityFishHook;
+import net.minecraft.inventory.Container;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.InventoryBasic;
+import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
@@ -56,6 +60,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.common.DimensionManager;
+import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.network.ForgeMessage;
 
 import org.apache.logging.log4j.LogManager;
@@ -1141,8 +1146,16 @@ public class SGBaseTE extends BaseTileInventory {
                         newWorld,
                         destBlocked));
         WorldServer oldWorld = (WorldServer) oldEntity.worldObj;
+        // newEntity takes over from here. Set isDead directly, as setDead() has undesirable side effects on some
+        // entities.
+        oldEntity.isDead = true;
+        closeEntityContainers(oldEntity);
         NBTTagCompound nbt = new NBTTagCompound();
         oldEntity.writeToNBT(nbt);
+        if (oldEntity instanceof IInventory) {
+            IInventory inventory = (IInventory) oldEntity;
+            for (int i = 0; i < inventory.getSizeInventory(); i++) inventory.setInventorySlotContents(i, null);
+        }
         extractEntityFromWorld(oldWorld, oldEntity);
         if (destBlocked) {
             if (!(oldEntity instanceof EntityLivingBase)) return null;
@@ -1157,6 +1170,8 @@ public class SGBaseTE extends BaseTileInventory {
             newEntity.forceSpawn = true; // Force spawn packet to be sent as soon as possible
             newWorld.spawnEntityInWorld(newEntity);
             newEntity.setWorld(newWorld);
+            if (SGCraft.railcraftIntegration != null && newEntity instanceof EntityMinecart) // [RC]
+                SGCraft.railcraftIntegration.replaceCart((EntityMinecart) oldEntity, (EntityMinecart) newEntity);
             if (debugTeleport) SGCraft.log.debug(
                     String.format(
                             "SGBaseTE.teleportEntityToWorld: Spawned %s pos (%.2f, %.2f, %.2f) vel (%.2f, %.2f, %.2f) pitch %.2f (%.2f) yaw %.2f (%.2f)",
@@ -1214,6 +1229,45 @@ public class SGBaseTE extends BaseTileInventory {
             world.getChunkFromChunkCoords(i, j).removeEntity(entity);
         world.loadedEntityList.remove(entity);
         world.onEntityRemoved(entity);
+    }
+
+    static void closeEntityContainers(Entity entity) {
+        for (EntityPlayerMP player : (List<EntityPlayerMP>) MinecraftServer.getServer()
+                .getConfigurationManager().playerEntityList) {
+            Container container = player.openContainer;
+            if (container == player.inventoryContainer) continue;
+            if (containerUsesEntity(container, entity) || !ForgeHooks.canInteractWith(player, container))
+                player.closeScreen();
+        }
+    }
+
+    // Look for the entity in the container and its inventories.
+    static boolean containerUsesEntity(Container container, Entity entity) {
+        if (hasFieldWithEntity(container, entity)) return true;
+        IInventory checked = null;
+        for (Slot slot : (List<Slot>) container.inventorySlots) {
+            if (slot.inventory == entity) return true;
+            if (slot.inventory == null || slot.inventory == checked) continue;
+            checked = slot.inventory;
+            if (hasFieldWithEntity(checked, entity)) return true;
+        }
+        return false;
+    }
+
+    static boolean hasFieldWithEntity(Object object, Entity entity) {
+        for (Class<?> cls = object.getClass(); cls != null; cls = cls.getSuperclass()) {
+            try {
+                for (Field field : cls.getDeclaredFields()) {
+                    if (!field.getType().isInstance(entity)) continue;
+                    field.setAccessible(true);
+                    if (field.get(object) == entity) return true;
+                }
+            } catch (Exception | LinkageError e) {
+                // Fields of a client-only type can't be looked up on a dedicated server
+                SGCraft.log.debug("Could not check the fields of {}", cls, e);
+            }
+        }
+        return false;
     }
 
     static void checkChunk(World world, Entity entity) {
