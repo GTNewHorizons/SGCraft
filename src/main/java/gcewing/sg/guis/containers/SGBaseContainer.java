@@ -31,6 +31,12 @@ public class SGBaseContainer extends BaseContainer {
         addPlayerSlots(player); // (player, playerSlotsX, playerSlotsY);
     }
 
+    // Can also be opened from the top of the ring, which is further from the base
+    @Override
+    public boolean canInteractWith(EntityPlayer player) {
+        return isInReach(player, te, 12);
+    }
+
     void addCamouflageSlots() {
         addSlots(te, 0, SGBaseTE.numCamouflageSlots, 48, 104, 1, CamouflageSlot.class);
     }
