@@ -26,6 +26,15 @@ public class Orient4WaysByState implements IOrientationHandler {
     public static boolean debugPlacement = false;
     public static boolean debugOrientation = false;
     public static IProperty FACING = new PropertyTurn("facing");
+    private final boolean clockwise;
+
+    public Orient4WaysByState() {
+        this(false);
+    }
+
+    public Orient4WaysByState(boolean clockwise) {
+        this.clockwise = clockwise;
+    }
 
     public void defineProperties(BaseBlock block) {
         block.addProperty(FACING);
@@ -56,13 +65,13 @@ public class Orient4WaysByState implements IOrientationHandler {
                 i = 0;
                 break;
             case EAST:
-                i = 1;
+                i = clockwise ? 3 : 1;
                 break;
             case SOUTH:
                 i = 2;
                 break;
             case WEST:
-                i = 3;
+                i = clockwise ? 1 : 3;
                 break;
             default:
                 i = 0;

@@ -40,7 +40,7 @@ import gcewing.sg.utils.Trans3;
 
 public class SGBaseBlock extends SGBlock<SGBaseTE> {
 
-    protected static IOrientationHandler orient4WaysByState = new Orient4WaysByState();
+    protected static IOrientationHandler orient4WaysByState = new Orient4WaysByState(true);
 
     public static boolean debugMerge = false;
     static int explosionRadius = 10;

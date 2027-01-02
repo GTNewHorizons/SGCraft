@@ -24,17 +24,17 @@ public class BaseGLUtils {
         Matrix3d m = t.rotation;
 
         b.put(0, (float) m.m00);
-        b.put(1, (float) m.m10);
-        b.put(2, (float) m.m20);
+        b.put(1, (float) m.m01);
+        b.put(2, (float) m.m02);
         b.put(3, 0);
 
-        b.put(4, (float) m.m01);
+        b.put(4, (float) m.m10);
         b.put(5, (float) m.m11);
-        b.put(6, (float) m.m21);
+        b.put(6, (float) m.m12);
         b.put(7, 0);
 
-        b.put(8, (float) m.m02);
-        b.put(9, (float) m.m12);
+        b.put(8, (float) m.m20);
+        b.put(9, (float) m.m21);
         b.put(10, (float) m.m22);
         b.put(11, 0);
 
